@@ -1,0 +1,468 @@
+---
+title: "Providers"
+description: "Configure LLM providers, API keys, model defaults, and add custom OpenAI-compatible endpoints."
+---
+
+CyberStrike supports 15+ LLM providers. Provider configuration lives under the `provider` key in `cyberstrike.json`.
+
+## Setting a default model
+
+Set a global default model using the top-level `model` field. The value is a string in `provider/model` format:
+
+```json cyberstrike.json
+{
+  "model": "anthropic/claude-sonnet-4-5"
+}
+```
+
+Use `small_model` to select a lighter model for background tasks like title generation:
+
+```json cyberstrike.json
+{
+  "model": "anthropic/claude-sonnet-4-5",
+  "small_model": "anthropic/claude-haiku-3-5"
+}
+```
+
+## Provider-specific options
+
+Each entry under `provider` can configure credentials, base URLs, and request behavior:
+
+```json cyberstrike.json
+{
+  "provider": {
+    "anthropic": {
+      "options": {
+        "apiKey": "{env:ANTHROPIC_API_KEY}",
+        "baseURL": "https://api.anthropic.com",
+        "timeout": 120000,
+        "setCacheKey": false
+      }
+    }
+  }
+}
+```
+
+<AccordionGroup>
+  <Accordion title="apiKey">
+    The API key for authenticating with the provider. Use `{env:VAR}` to read from an environment variable rather than hardcoding a secret.
+
+    ```json
+    { "apiKey": "{env:OPENAI_API_KEY}" }
+    ```
+  </Accordion>
+  <Accordion title="baseURL">
+    Override the default API endpoint. Required for custom OpenAI-compatible providers or self-hosted models.
+
+    ```json
+    { "baseURL": "https://my-proxy.example.com/v1" }
+    ```
+  </Accordion>
+  <Accordion title="timeout">
+    Request timeout in milliseconds. Default is `300000` (5 minutes). Set to `false` to disable timeout entirely.
+
+    ```json
+    { "timeout": 120000 }
+    ```
+
+    ```json
+    { "timeout": false }
+    ```
+  </Accordion>
+  <Accordion title="setCacheKey">
+    When `true`, enables `promptCacheKey` for providers that support prompt caching (e.g., Anthropic). Default is `false`.
+
+    ```json
+    { "setCacheKey": true }
+    ```
+  </Accordion>
+  <Accordion title="enterpriseUrl">
+    GitHub Enterprise URL, used when authenticating via the Copilot provider.
+
+    ```json
+    { "enterpriseUrl": "https://github.mycompany.com" }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Enabling and disabling providers
+
+By default, CyberStrike loads all providers for which it can find credentials. Use the top-level `disabled_providers` and `enabled_providers` arrays to restrict this.
+
+**Disable specific providers:**
+
+```json cyberstrike.json
+{
+  "disabled_providers": ["groq", "mistral"]
+}
+```
+
+**Allow only specific providers (all others are ignored):**
+
+```json cyberstrike.json
+{
+  "enabled_providers": ["anthropic", "openai"]
+}
+```
+
+<Warning>
+When `enabled_providers` is set, every provider not listed is ignored — even if credentials are available.
+</Warning>
+
+## Model whitelist and blacklist
+
+Within a provider block, filter which models are shown using `whitelist` or `blacklist` arrays:
+
+```json cyberstrike.json
+{
+  "provider": {
+    "openai": {
+      "whitelist": ["gpt-4.1", "o4-mini"],
+      "options": {
+        "apiKey": "{env:OPENAI_API_KEY}"
+      }
+    }
+  }
+}
+```
+
+## Adding a custom OpenAI-compatible provider
+
+Run the interactive command to register a new provider:
+
+```bash
+cyberstrike provider add
+```
+
+This writes a new entry under `provider` in your global config. To add one manually, set `baseURL` to any OpenAI-compatible endpoint:
+
+```json cyberstrike.json
+{
+  "provider": {
+    "my-custom-provider": {
+      "options": {
+        "apiKey": "{env:MY_PROVIDER_KEY}",
+        "baseURL": "https://api.my-provider.com/v1"
+      }
+    }
+  }
+}
+```
+
+## Supported providers
+
+<AccordionGroup>
+  <Accordion title="anthropic">
+    Cloud API for Claude models. Requires `ANTHROPIC_API_KEY`.
+
+    | Model ID | Notes |
+    |---|---|
+    | `anthropic/claude-sonnet-4-5` | Balanced performance and speed |
+    | `anthropic/claude-opus-4` | Highest capability |
+    | `anthropic/claude-haiku-3-5` | Fastest, lowest cost |
+
+    ```json
+    {
+      "provider": {
+        "anthropic": {
+          "options": { "apiKey": "{env:ANTHROPIC_API_KEY}" }
+        }
+      }
+    }
+    ```
+  </Accordion>
+  <Accordion title="openai">
+    OpenAI API. Requires `OPENAI_API_KEY`.
+
+    | Model ID | Notes |
+    |---|---|
+    | `openai/gpt-4.1` | Latest GPT-4 generation |
+    | `openai/o3` | Reasoning model |
+    | `openai/o4-mini` | Fast reasoning model |
+
+    ```json
+    {
+      "provider": {
+        "openai": {
+          "options": { "apiKey": "{env:OPENAI_API_KEY}" }
+        }
+      }
+    }
+    ```
+  </Accordion>
+  <Accordion title="google">
+    Google Gemini API. Requires `GOOGLE_GENERATIVE_AI_API_KEY`.
+
+    | Model ID | Notes |
+    |---|---|
+    | `google/gemini-2.5-pro` | Long context, multimodal |
+    | `google/gemini-2.5-flash` | Fast and cost-efficient |
+
+    ```json
+    {
+      "provider": {
+        "google": {
+          "options": { "apiKey": "{env:GOOGLE_GENERATIVE_AI_API_KEY}" }
+        }
+      }
+    }
+    ```
+  </Accordion>
+  <Accordion title="amazon-bedrock">
+    AWS Bedrock. Uses IAM authentication — no API key required. Credentials are read from the standard AWS credential chain (`~/.aws/credentials`, instance profile, etc.).
+
+    ```json
+    {
+      "provider": {
+        "amazon-bedrock": {
+          "options": {
+            "baseURL": "https://bedrock-runtime.us-east-1.amazonaws.com"
+          }
+        }
+      }
+    }
+    ```
+
+    <Tip>
+    Set `AWS_REGION`, `AWS_ACCESS_KEY_ID`, and `AWS_SECRET_ACCESS_KEY` in your environment, or configure an AWS profile.
+    </Tip>
+  </Accordion>
+  <Accordion title="azure">
+    Azure-hosted OpenAI models. Requires an Azure OpenAI resource endpoint and API key.
+
+    ```json
+    {
+      "provider": {
+        "azure": {
+          "options": {
+            "apiKey": "{env:AZURE_OPENAI_API_KEY}",
+            "baseURL": "https://my-resource.openai.azure.com/openai/deployments/my-deployment"
+          }
+        }
+      }
+    }
+    ```
+  </Accordion>
+  <Accordion title="groq">
+    Groq inference API. Requires `GROQ_API_KEY`.
+
+    | Model ID | Notes |
+    |---|---|
+    | `groq/llama-3.3-70b-versatile` | Fast Llama inference |
+    | `groq/mixtral-8x7b-32768` | Mixture-of-experts model |
+
+    ```json
+    {
+      "provider": {
+        "groq": {
+          "options": { "apiKey": "{env:GROQ_API_KEY}" }
+        }
+      }
+    }
+    ```
+  </Accordion>
+  <Accordion title="mistral">
+    Mistral AI API. Requires `MISTRAL_API_KEY`.
+
+    | Model ID | Notes |
+    |---|---|
+    | `mistral/mistral-large-latest` | Flagship model |
+    | `mistral/codestral-latest` | Code-optimized |
+
+    ```json
+    {
+      "provider": {
+        "mistral": {
+          "options": { "apiKey": "{env:MISTRAL_API_KEY}" }
+        }
+      }
+    }
+    ```
+  </Accordion>
+  <Accordion title="deepseek">
+    DeepSeek API. Requires `DEEPSEEK_API_KEY`.
+
+    | Model ID | Notes |
+    |---|---|
+    | `deepseek/deepseek-chat` | DeepSeek V3 |
+    | `deepseek/deepseek-reasoner` | DeepSeek R1 reasoning model |
+
+    ```json
+    {
+      "provider": {
+        "deepseek": {
+          "options": { "apiKey": "{env:DEEPSEEK_API_KEY}" }
+        }
+      }
+    }
+    ```
+  </Accordion>
+  <Accordion title="openrouter">
+    Access 100+ models through a single API. Requires `OPENROUTER_API_KEY`.
+
+    ```json
+    {
+      "model": "openrouter/anthropic/claude-sonnet-4-5",
+      "provider": {
+        "openrouter": {
+          "options": { "apiKey": "{env:OPENROUTER_API_KEY}" }
+        }
+      }
+    }
+    ```
+  </Accordion>
+  <Accordion title="togetherai">
+    Together AI API for open-source models. Requires `TOGETHER_AI_API_KEY`.
+
+    ```json
+    {
+      "provider": {
+        "togetherai": {
+          "options": { "apiKey": "{env:TOGETHER_AI_API_KEY}" }
+        }
+      }
+    }
+    ```
+  </Accordion>
+  <Accordion title="ollama">
+    Run models locally with Ollama. No API key required.
+
+    ```json
+    {
+      "model": "ollama/llama3.2",
+      "provider": {
+        "ollama": {
+          "options": {
+            "baseURL": "http://localhost:11434/v1"
+          }
+        }
+      }
+    }
+    ```
+
+    Ollama accepts any GGUF-compatible model. Pull a model first:
+
+    ```bash
+    ollama pull llama3.2
+    ```
+  </Accordion>
+  <Accordion title="lmstudio">
+    LM Studio local inference server. No API key required.
+
+    ```json
+    {
+      "provider": {
+        "lmstudio": {
+          "options": {
+            "baseURL": "http://localhost:1234/v1"
+          }
+        }
+      }
+    }
+    ```
+  </Accordion>
+  <Accordion title="cerebras">
+    Cerebras inference API. Requires `CEREBRAS_API_KEY`.
+
+    ```json
+    {
+      "provider": {
+        "cerebras": {
+          "options": { "apiKey": "{env:CEREBRAS_API_KEY}" }
+        }
+      }
+    }
+    ```
+  </Accordion>
+  <Accordion title="deepinfra">
+    DeepInfra inference API. Requires `DEEPINFRA_API_KEY`.
+
+    ```json
+    {
+      "provider": {
+        "deepinfra": {
+          "options": { "apiKey": "{env:DEEPINFRA_API_KEY}" }
+        }
+      }
+    }
+    ```
+  </Accordion>
+  <Accordion title="perplexity">
+    Perplexity API for search-augmented models. Requires `PERPLEXITY_API_KEY`.
+
+    ```json
+    {
+      "provider": {
+        "perplexity": {
+          "options": { "apiKey": "{env:PERPLEXITY_API_KEY}" }
+        }
+      }
+    }
+    ```
+  </Accordion>
+  <Accordion title="xai">
+    xAI (Grok) API. Requires `XAI_API_KEY`.
+
+    ```json
+    {
+      "provider": {
+        "xai": {
+          "options": { "apiKey": "{env:XAI_API_KEY}" }
+        }
+      }
+    }
+    ```
+  </Accordion>
+  <Accordion title="vercel">
+    Vercel AI Gateway. Requires `VERCEL_API_KEY`.
+
+    ```json
+    {
+      "provider": {
+        "vercel": {
+          "options": { "apiKey": "{env:VERCEL_API_KEY}" }
+        }
+      }
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Offline / air-gapped setup with Ollama
+
+To use CyberStrike without any internet access, run Ollama locally and point CyberStrike at it:
+
+<Steps>
+  <Step title="Install and start Ollama">
+    Follow the [Ollama installation guide](https://ollama.com) for your platform, then start the server:
+
+    ```bash
+    ollama serve
+    ```
+  </Step>
+  <Step title="Pull a model">
+    ```bash
+    ollama pull llama3.2
+    ```
+  </Step>
+  <Step title="Configure CyberStrike">
+    ```json cyberstrike.json
+    {
+      "$schema": "https://cyberstrike.io/config.json",
+      "model": "ollama/llama3.2",
+      "enabled_providers": ["ollama"],
+      "provider": {
+        "ollama": {
+          "options": {
+            "baseURL": "http://localhost:11434/v1"
+          }
+        }
+      }
+    }
+    ```
+  </Step>
+</Steps>
+
+<Note>
+Setting `enabled_providers` to `["ollama"]` suppresses warnings about missing API keys for cloud providers.
+</Note>

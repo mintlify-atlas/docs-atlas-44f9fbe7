@@ -1,0 +1,133 @@
+---
+title: "cyberstrike session"
+description: "List and inspect CyberStrike sessions."
+---
+
+Every time you run CyberStrike — interactively or via `cyberstrike run` — a session is created and persisted on disk. Sessions store the full conversation history and can be resumed, forked, or shared at any time.
+
+```bash
+cyberstrike session <subcommand>
+```
+
+## Subcommands
+
+| Subcommand | Description |
+|---|---|
+| `cyberstrike session list` | List sessions |
+
+---
+
+## cyberstrike session list
+
+Lists all top-level sessions (excluding forked child sessions), sorted by most recently updated first. By default the output is paginated through your system pager when connected to a terminal.
+
+```bash
+cyberstrike session list [flags]
+```
+
+### Flags
+
+<ParamField query="--max-count, -n" type="number">
+  Limit output to the N most recent sessions. When this flag is set, pagination is disabled and output is written directly to stdout.
+</ParamField>
+
+<ParamField query="--format" type="string" default="table">
+  Output format. Choices: `table`, `json`.
+
+  - `table` — human-readable column layout.
+  - `json` — JSON array with full session metadata.
+</ParamField>
+
+### Examples
+
+<CodeGroup>
+
+```bash Table (default)
+cyberstrike session list
+```
+
+```bash Last 5 sessions
+cyberstrike session list -n 5
+```
+
+```bash JSON output
+cyberstrike session list --format json
+```
+
+```bash JSON, last 10
+cyberstrike session list --format json -n 10
+```
+
+</CodeGroup>
+
+### Table output
+
+```
+Session ID            Title                      Updated
+──────────────────────────────────────────────────────────────
+ses_01abc123def456   SQL injection scan         Today 14:32
+ses_01xyz789ghi000   Auth bypass assessment     Today 09:11
+ses_01old000aaa111   Subdomain enumeration      Yesterday
+```
+
+### JSON output
+
+Each element in the JSON array contains:
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | string | Session ID |
+| `title` | string | Session title |
+| `updated` | number | Last updated timestamp (Unix ms) |
+| `created` | number | Created timestamp (Unix ms) |
+| `projectId` | string | Project ID the session belongs to |
+| `directory` | string | Working directory at session creation |
+
+```json
+[
+  {
+    "id": "ses_01abc123def456",
+    "title": "SQL injection scan",
+    "updated": 1719500000000,
+    "created": 1719490000000,
+    "projectId": "prj_01zzz",
+    "directory": "/home/user/targets"
+  }
+]
+```
+
+## Session IDs
+
+Session IDs are stable opaque strings prefixed with `ses_`. Use them anywhere a session reference is accepted:
+
+```bash
+# Continue a session by ID
+cyberstrike run --session ses_01abc123def456 "enumerate endpoints"
+
+# Fork a session by ID
+cyberstrike run --session ses_01abc123def456 --fork "try different payloads"
+```
+
+## Continuing sessions
+
+<Steps>
+  <Step title="Find the session ID">
+    ```bash
+    cyberstrike session list -n 10
+    ```
+  </Step>
+  <Step title="Resume the session">
+    ```bash
+    cyberstrike run --session ses_01abc123def456 "continue the assessment"
+    ```
+  </Step>
+  <Step title="Or continue the last session">
+    ```bash
+    cyberstrike run --continue "add the findings to the report"
+    ```
+  </Step>
+</Steps>
+
+<Tip>
+  Use `--fork` when you want to try an alternative approach without modifying the original session history.
+</Tip>

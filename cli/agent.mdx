@@ -1,0 +1,115 @@
+---
+title: "cyberstrike agent"
+description: "Create and list CyberStrike agents."
+---
+
+Agents are Markdown files with YAML frontmatter that define a system prompt, a set of allowed tools, and an operating mode. The `cyberstrike agent` command helps you generate new agents using an LLM and list every agent available in your current project and global configuration.
+
+```bash
+cyberstrike agent <subcommand>
+```
+
+## Subcommands
+
+| Subcommand | Description |
+|---|---|
+| `cyberstrike agent create` | Generate a new agent from a description |
+| `cyberstrike agent list` | List all available agents |
+
+---
+
+## cyberstrike agent create
+
+Generates a new agent file. When all required flags are provided the command runs non-interactively; otherwise it prompts for missing values.
+
+```bash
+cyberstrike agent create [flags]
+```
+
+### Flags
+
+<ParamField query="--description" type="string">
+  What the agent should do. Passed to the model to generate the system prompt and identifier. Required when running non-interactively.
+</ParamField>
+
+<ParamField query="--path" type="string">
+  Directory path in which to write the agent file. When omitted, the command prompts you to choose between the current project (`.cyberstrike/agent/`) and the global config directory.
+</ParamField>
+
+<ParamField query="--mode" type="string">
+  Agent operating mode. Choices: `all`, `primary`, `subagent`.
+
+  - `all` — can function as both a primary agent and a subagent.
+  - `primary` — acts only as the top-level agent driving a session.
+  - `subagent` — can be dispatched by other agents via the `task` tool.
+</ParamField>
+
+<ParamField query="--tools" type="string">
+  Comma-separated list of tools to enable. Pass an empty string to disable all tools. When omitted, all tools are enabled.
+
+  Available tools: `bash`, `read`, `write`, `edit`, `list`, `glob`, `grep`, `webfetch`, `task`, `todowrite`, `todoread`, `report_vulnerability`
+</ParamField>
+
+<ParamField query="--model, -m" type="string">
+  Model to use for generation, in `provider/model` format. Defaults to the globally configured model.
+</ParamField>
+
+### Examples
+
+<CodeGroup>
+
+```bash Interactive
+cyberstrike agent create
+```
+
+```bash Non-interactive
+cyberstrike agent create \
+  --description "Specialised in testing REST APIs for authentication flaws" \
+  --mode primary \
+  --tools "bash,read,webfetch,report_vulnerability" \
+  --path ./.cyberstrike
+```
+
+```bash Global agent with a specific model
+cyberstrike agent create \
+  --description "Mobile app binary analysis agent" \
+  --model anthropic/claude-opus-4-5 \
+  --mode all
+```
+
+</CodeGroup>
+
+### Output
+
+When running non-interactively, the command prints the path of the created file to stdout and exits.
+
+```
+/home/user/.config/cyberstrike/agent/rest-api-tester.md
+```
+
+---
+
+## cyberstrike agent list
+
+Lists every agent found in the current project and global configuration directories, sorted with built-in (native) agents first, then alphabetically.
+
+```bash
+cyberstrike agent list
+```
+
+### Output
+
+Each entry shows the agent name, its mode, and its full permission ruleset as a JSON array.
+
+```
+web-application (subagent)
+  [{"permission":"bash","action":"allow","pattern":"*"},...]
+cyberstrike (primary)
+  [{"permission":"*","action":"allow","pattern":"*"},...]
+rest-api-tester (primary)
+  []
+```
+
+<Tip>
+  Use the agent name with `cyberstrike run --agent <name>` or select it in the TUI to start a session with that agent.
+</Tip>

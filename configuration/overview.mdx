@@ -1,0 +1,245 @@
+---
+title: "Configuration overview"
+description: "Configure CyberStrike using cyberstrike.json, environment variables, and layered config sources."
+---
+
+CyberStrike is configured through a `cyberstrike.json` (or `cyberstrike.jsonc`) file. Config can be placed globally, per-project, or supplied inline — multiple sources are merged in a defined precedence order.
+
+## Config file name
+
+CyberStrike looks for either of these files:
+
+- `cyberstrike.json` — standard JSON
+- `cyberstrike.jsonc` — JSON with comments and trailing commas
+
+Both formats support `{env:VAR}` interpolation to inject environment variable values and `{file:path}` references to inline file contents.
+
+## IDE autocomplete
+
+Add a `$schema` field to get validation and autocomplete in editors that support JSON Schema:
+
+```json cyberstrike.json
+{
+  "$schema": "https://cyberstrike.io/config.json"
+}
+```
+
+## Config loading precedence
+
+Config sources are merged from lowest to highest priority. Later sources override earlier ones for scalar values; arrays (like `plugin` and `instructions`) are concatenated and deduplicated.
+
+<Steps>
+  <Step title="Remote org defaults">
+    Fetched from `.well-known/cyberstrike` on an authenticated remote host. Used for org-wide defaults in team or enterprise deployments.
+  </Step>
+  <Step title="Global config">
+    `~/.config/cyberstrike/cyberstrike.json` (or `.jsonc`). Applies to all projects on your machine.
+  </Step>
+  <Step title="Custom config path">
+    The file pointed to by the `CYBERSTRIKE_CONFIG` environment variable. Overrides the global config.
+  </Step>
+  <Step title="Project config">
+    `cyberstrike.json` or `cyberstrike.jsonc` found by searching up from the current directory to the worktree root. The closest file takes precedence.
+  </Step>
+  <Step title=".cyberstrike/ directory configs">
+    Files and subdirectories inside `.cyberstrike/` folders (agents, commands, plugins, and a nested `cyberstrike.json`). Searched from the current directory up to the worktree root, plus `~/.cyberstrike/`.
+  </Step>
+  <Step title="Inline config content">
+    JSON supplied directly in the `CYBERSTRIKE_CONFIG_CONTENT` environment variable. Useful for CI pipelines or scripted runs.
+  </Step>
+  <Step title="Managed config (enterprise — highest priority)">
+    Config placed by an administrator in the system-managed directory. Always overrides all user and project settings.
+
+    | Platform | Path |
+    |---|---|
+    | macOS | `/Library/Application Support/cyberstrike/` |
+    | Windows | `%ProgramData%\cyberstrike\` |
+    | Linux | `/etc/cyberstrike/` |
+  </Step>
+</Steps>
+
+## Top-level config fields
+
+The following fields can appear at the root of `cyberstrike.json`.
+
+<AccordionGroup>
+  <Accordion title="model">
+    The default model for all sessions in the format `provider/model`.
+
+    ```json
+    { "model": "anthropic/claude-sonnet-4-5" }
+    ```
+  </Accordion>
+  <Accordion title="small_model">
+    A lighter model used for background tasks like session title generation.
+
+    ```json
+    { "small_model": "anthropic/claude-haiku-3-5" }
+    ```
+  </Accordion>
+  <Accordion title="default_agent">
+    Name of the primary agent to use when none is specified. Falls back to the built-in `cyberstrike` agent if unset or invalid.
+
+    ```json
+    { "default_agent": "cyberstrike" }
+    ```
+  </Accordion>
+  <Accordion title="theme">
+    UI theme name.
+
+    ```json
+    { "theme": "dark" }
+    ```
+  </Accordion>
+  <Accordion title="logLevel">
+    Log verbosity. Accepted values: `debug`, `info`, `warn`, `error`.
+
+    ```json
+    { "logLevel": "info" }
+    ```
+  </Accordion>
+  <Accordion title="username">
+    Custom display name shown in conversations instead of the system username.
+
+    ```json
+    { "username": "alice" }
+    ```
+  </Accordion>
+  <Accordion title="share">
+    Controls session sharing behavior.
+
+    | Value | Behavior |
+    |---|---|
+    | `"manual"` | Sharing is available but requires explicit action |
+    | `"auto"` | New sessions are shared automatically |
+    | `"disabled"` | All sharing is disabled |
+
+    ```json
+    { "share": "manual" }
+    ```
+  </Accordion>
+  <Accordion title="autoupdate">
+    Controls automatic updates.
+
+    | Value | Behavior |
+    |---|---|
+    | `true` | Updates automatically |
+    | `false` | Disables update checks |
+    | `"notify"` | Shows a notification without updating |
+
+    ```json
+    { "autoupdate": "notify" }
+    ```
+  </Accordion>
+  <Accordion title="snapshot">
+    Enable session snapshots.
+
+    ```json
+    { "snapshot": true }
+    ```
+  </Accordion>
+  <Accordion title="compaction">
+    Controls how CyberStrike manages context window space.
+
+    ```json
+    {
+      "compaction": {
+        "auto": true,
+        "prune": true,
+        "reserved": 2048
+      }
+    }
+    ```
+
+    | Field | Type | Description |
+    |---|---|---|
+    | `auto` | boolean | Compact automatically when context fills up (default: `true`) |
+    | `prune` | boolean | Remove old tool outputs during compaction (default: `true`) |
+    | `reserved` | integer | Token buffer reserved to prevent overflow during compaction |
+  </Accordion>
+  <Accordion title="instructions">
+    Additional instruction files or glob patterns to include as system context.
+
+    ```json
+    { "instructions": ["AGENTS.md", ".cyberstrike/instructions/*.md"] }
+    ```
+  </Accordion>
+  <Accordion title="plugin">
+    Array of plugin specifiers (npm package names or `file://` paths).
+
+    ```json
+    { "plugin": ["oh-my-cyberstrike@2.4.3", "file://.cyberstrike/plugins/my-plugin.ts"] }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Full example
+
+```jsonc cyberstrike.json
+{
+  "$schema": "https://cyberstrike.io/config.json",
+
+  // Model selection
+  "model": "anthropic/claude-sonnet-4-5",
+  "small_model": "anthropic/claude-haiku-3-5",
+  "default_agent": "cyberstrike",
+
+  // Interface
+  "theme": "dark",
+  "username": "alice",
+  "logLevel": "warn",
+
+  // Updates and sharing
+  "autoupdate": "notify",
+  "share": "manual",
+  "snapshot": true,
+
+  // Provider API keys
+  "provider": {
+    "anthropic": {
+      "options": {
+        "apiKey": "{env:ANTHROPIC_API_KEY}"
+      }
+    }
+  },
+
+  // Permissions
+  "permission": {
+    "bash": "ask",
+    "edit": "ask",
+    "read": "allow"
+  },
+
+  // Keybinds
+  "keybinds": {
+    "leader": "ctrl+x",
+    "session_new": "<leader>n"
+  },
+
+  // Context compaction
+  "compaction": {
+    "auto": true,
+    "prune": true
+  },
+
+  // Additional instructions
+  "instructions": ["AGENTS.md"]
+}
+```
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Providers" icon="server" href="/configuration/providers">
+    Configure LLM providers, API keys, and model defaults.
+  </Card>
+  <Card title="Permissions" icon="shield" href="/configuration/permissions">
+    Control what tools CyberStrike can use without asking.
+  </Card>
+  <Card title="Keybinds" icon="keyboard" href="/configuration/keybinds">
+    Customize keyboard shortcuts for every action.
+  </Card>
+  <Card title="Agents" icon="robot" href="/agents/overview">
+    Configure and extend built-in and custom agents.
+  </Card>
+</CardGroup>

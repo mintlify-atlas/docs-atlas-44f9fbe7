@@ -1,0 +1,109 @@
+{
+  "projectType": "cli-tool",
+  "projectName": "CyberStrike",
+  "projectDescription": "An AI-powered offensive security CLI agent that autonomously performs penetration testing with 13+ specialized agents, 120+ OWASP test cases, and support for 15+ LLM providers.",
+  "theme": "aspen",
+  "primaryColor": "#040404",
+  "lightColor": null,
+  "darkColor": "#040404",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "installation"
+            ]
+          },
+          {
+            "group": "Agents",
+            "pages": [
+              "agents/overview",
+              "agents/web-application",
+              "agents/mobile-application",
+              "agents/cloud-security",
+              "agents/internal-network",
+              "agents/proxy-testers"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration/overview",
+              "configuration/providers",
+              "configuration/permissions",
+              "configuration/keybinds"
+            ]
+          },
+          {
+            "group": "Integrations",
+            "pages": [
+              "integrations/bolt",
+              "integrations/mcp",
+              "integrations/mcp-servers"
+            ]
+          },
+          {
+            "group": "Extending CyberStrike",
+            "pages": [
+              "extending/plugins",
+              "extending/custom-agents",
+              "extending/custom-commands",
+              "extending/skills"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "CLI Reference",
+        "groups": [
+          {
+            "group": "Commands",
+            "pages": [
+              "cli/overview",
+              "cli/run",
+              "cli/agent",
+              "cli/provider",
+              "cli/mcp",
+              "cli/session",
+              "cli/serve"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "13+ specialized security agents (web, mobile, cloud, network, proxy testers)",
+    "120+ OWASP test cases covering WSTG methodology",
+    "15+ LLM provider support (Anthropic, OpenAI, Google, Bedrock, Azure, Groq, Mistral, DeepSeek, Ollama, and more)",
+    "Bolt remote tool execution over MCP protocol with Ed25519 authentication",
+    "176+ security tools via 5 MCP server extensions",
+    "Plugin SDK for building custom agents and tools",
+    "Terminal UI (TUI) with interactive session management",
+    "Air-gapped/offline support via Ollama and LM Studio",
+    "HackerOne-format vulnerability reporting",
+    "HTTP/HTTPS proxy interception for traffic-based testing"
+  ],
+  "publicApiSurface": [
+    "cyberstrike (CLI entry point)",
+    "cyberstrike run [message]",
+    "cyberstrike agent",
+    "cyberstrike provider add/list/remove",
+    "cyberstrike mcp add/list/auth",
+    "cyberstrike session list/export",
+    "cyberstrike serve",
+    "cyberstrike models",
+    "cyberstrike upgrade",
+    "@cyberstrike-io/plugin (Plugin SDK)",
+    "@cyberstrike-io/sdk (TypeScript SDK)",
+    "Plugin Hooks: event, config, tool, auth, chat.message, chat.params, chat.headers, permission.ask, tool.execute.before, tool.execute.after, shell.env",
+    "Agent config: cyberstrike.json / cyberstrike.jsonc",
+    "MCP server config: local and remote types",
+    "Bolt server config"
+  ]
+}

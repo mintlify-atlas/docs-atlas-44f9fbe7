@@ -1,0 +1,145 @@
+---
+title: "cyberstrike run"
+description: "Run CyberStrike non-interactively with a message."
+---
+
+`cyberstrike run` sends a prompt to an agent and streams the response to your terminal. It is the main entry point for scripting, CI pipelines, and headless automation.
+
+```bash
+cyberstrike run [message..] [flags]
+```
+
+The `message` positional argument accepts one or more words that are joined into a single prompt. You can also pipe text via stdin.
+
+## Flags
+
+<ParamField query="--command" type="string">
+  Run a named command instead of a free-form prompt. The `message` positional arguments are passed as the command's arguments.
+</ParamField>
+
+<ParamField query="--continue, -c" type="boolean">
+  Continue the most recent session instead of starting a new one.
+</ParamField>
+
+<ParamField query="--session, -s" type="string">
+  Session ID to continue. Takes precedence over `--continue` when both are provided.
+</ParamField>
+
+<ParamField query="--fork" type="boolean">
+  Fork the session before continuing. Creates a new branch from the existing session history. Requires `--continue` or `--session`.
+</ParamField>
+
+<ParamField query="--share" type="boolean">
+  Share the session and print the share URL after the run completes.
+</ParamField>
+
+<ParamField query="--model, -m" type="string">
+  Model to use, specified as `provider/model` (e.g. `anthropic/claude-sonnet-4-5`). Overrides the default model for this run only.
+</ParamField>
+
+<ParamField query="--agent" type="string">
+  Name of the agent to use (e.g. `web-application`). If the agent is not found or is a subagent, the default agent is used.
+</ParamField>
+
+<ParamField query="--format" type="string" default="default">
+  Output format. Choose `default` for human-readable formatted output or `json` for newline-delimited JSON events suitable for piping to other tools.
+</ParamField>
+
+<ParamField query="--file, -f" type="string[]">
+  One or more file paths to attach to the message. May be specified multiple times. Directories are attached as `application/x-directory`.
+</ParamField>
+
+<ParamField query="--title" type="string">
+  Title for the session. If the flag is present but no value is given, the first 50 characters of the message are used.
+</ParamField>
+
+<ParamField query="--attach" type="string">
+  Base URL of a running CyberStrike server to attach to (e.g. `http://localhost:4096`). When set, no local server is started.
+</ParamField>
+
+<ParamField query="--dir" type="string">
+  Directory to run in. When using `--attach`, this is the directory on the remote server.
+</ParamField>
+
+<ParamField query="--port" type="number">
+  Port for the local server that `run` starts internally. Defaults to a random port when omitted. Use this to expose the local server for external inspection or `--attach` from another process.
+</ParamField>
+
+<ParamField query="--variant" type="string">
+  Model variant controlling provider-specific reasoning effort (e.g. `high`, `max`, `minimal`).
+</ParamField>
+
+<ParamField query="--thinking" type="boolean" default="false">
+  Show thinking blocks in the output when the model supports extended reasoning.
+</ParamField>
+
+## Examples
+
+<CodeGroup>
+
+```bash Basic prompt
+cyberstrike run "test example.com for SQL injection"
+```
+
+```bash Specific agent
+cyberstrike run --agent web-application "scan https://example.com"
+```
+
+```bash Continue last session
+cyberstrike run --continue "now test the API endpoints"
+```
+
+```bash Continue a specific session
+cyberstrike run --session ses_01abc123 "enumerate subdomains"
+```
+
+```bash Fork a session
+cyberstrike run --session ses_01abc123 --fork "try a different approach"
+```
+
+```bash JSON output for scripting
+cyberstrike run --format json "scan target" | jq .
+```
+
+```bash Attach a scope file
+cyberstrike run --file scope.txt "test all targets in the scope file"
+```
+
+```bash Attach multiple files
+cyberstrike run -f targets.txt -f cookies.txt "authenticated scan"
+```
+
+```bash Attach to a running server
+cyberstrike run --attach http://localhost:4096 "run subdomain enumeration"
+```
+
+```bash Pipe content via stdin
+cat recon.txt | cyberstrike run "summarise the findings above"
+```
+
+```bash Show model reasoning
+cyberstrike run --model anthropic/claude-sonnet-4-5 --thinking "analyse the login form"
+```
+
+</CodeGroup>
+
+## JSON events
+
+When `--format json` is set, each event is a newline-delimited JSON object containing a `type` field and a `timestamp` (Unix milliseconds). Common event types:
+
+| Type | When |
+|---|---|
+| `text` | The model produced a text block |
+| `reasoning` | The model produced a thinking block (requires `--thinking`) |
+| `tool_use` | A tool was invoked and completed |
+| `step_start` | A reasoning step began |
+| `step_finish` | A reasoning step finished |
+| `error` | The session encountered an error |
+
+```bash
+cyberstrike run --format json "scan target" | jq 'select(.type == "text") | .part.text'
+```
+
+<Note>
+  Permission requests are automatically rejected in `run` mode. If an agent needs interactive permission, switch to the TUI or configure permission rules in your `cyberstrike.json`.
+</Note>

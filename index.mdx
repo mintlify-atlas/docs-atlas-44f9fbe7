@@ -1,97 +1,64 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "CyberStrike — AI-Powered Offensive Security"
+description: "Autonomous penetration testing from your terminal. 13+ specialized agents, 120+ OWASP test cases, 15+ LLM providers. Your AI red team."
 ---
 
-## Setting up
+CyberStrike is the first open-source AI agent built for offensive security. Install it, connect your LLM provider, and run structured penetration tests autonomously — from reconnaissance through exploitation and reporting.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Install CyberStrike and run your first pentest in under 5 minutes.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Agents" icon="robot" href="/agents/overview">
+    Explore 13+ specialized security agents for web, mobile, cloud, and network testing.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Configuration" icon="gear" href="/configuration/overview">
+    Configure LLM providers, permissions, keybinds, and project settings.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="CLI Reference" icon="terminal" href="/cli/overview">
+    Full reference for every command, flag, and option in the CyberStrike CLI.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## How it works
 
-Everything you need to create world-class documentation.
+CyberStrike transforms any LLM into an offensive security specialist by injecting domain-specific context — OWASP testing methodology, vulnerability patterns, and tool orchestration logic — into every interaction.
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+<Steps>
+  <Step title="Install CyberStrike">
+    Install globally via npm, bun, Homebrew, or Scoop:
+    ```bash
+    npm i -g @cyberstrike-io/cyberstrike@latest
+    ```
+  </Step>
+  <Step title="Connect your LLM provider">
+    On first launch, CyberStrike prompts for your LLM provider and API key. It supports 15+ providers including Anthropic, OpenAI, Google, Amazon Bedrock, and Ollama for fully offline use.
+  </Step>
+  <Step title="Choose your agent and target">
+    Select a specialized agent — `web-application`, `cloud-security`, `mobile-application`, or `internal-network` — and describe your target.
+  </Step>
+  <Step title="Review your findings">
+    CyberStrike runs reconnaissance, discovers vulnerabilities, and generates structured reports mapped to OWASP standards. All findings include evidence and reproducible steps.
+  </Step>
+</Steps>
 
-## Need inspiration?
+## What's included
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<CardGroup cols={2}>
+  <Card title="Bolt remote execution" icon="bolt" href="/integrations/bolt">
+    Deploy Bolt on remote servers and control them from your local terminal over MCP with Ed25519 authentication.
+  </Card>
+  <Card title="MCP ecosystem" icon="plug" href="/integrations/mcp">
+    Connect 176+ additional security tools via 5 specialized MCP servers covering browser, cloud, GitHub, CVE, and OSINT testing.
+  </Card>
+  <Card title="Plugin SDK" icon="code" href="/extending/plugins">
+    Build custom agents, tools, and hooks using the `@cyberstrike-io/plugin` SDK.
+  </Card>
+  <Card title="Proxy testing" icon="shield" href="/agents/proxy-testers">
+    8 specialized proxy tester agents that intercept HTTP traffic and test for IDOR, injection, auth bypass, SSRF, and more.
+  </Card>
+</CardGroup>
+
+<Note>
+CyberStrike is for **authorized security testing only**. Always obtain written permission before testing any system you do not own. See the [Code of Conduct](https://github.com/CyberStrikeus/CyberStrike/blob/dev/CODE_OF_CONDUCT.md) for the project's ethical use policy.
+</Note>
